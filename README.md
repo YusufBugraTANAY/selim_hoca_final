@@ -31,9 +31,9 @@ demo/app.py            (sonraki adım) Gradio arayüzü — kendi bilgisayarınd
 
 1. **GitHub reposu:** Bu klasörü VS Code'da aç → sol menüde *Source Control* → **Publish to GitHub** →
    *public* seç. (Private seçersen Colab'da `git clone` için token gerekir.)
-   Repo adresini notebook'lardaki `REPO_URL` satırına yaz.
+   (Repo adresi notebook'larda hazır.)
 2. **Hugging Face (checkpoint yedeği):** huggingface.co'da hesap aç → *Settings → Access Tokens* →
-   **Write** yetkili bir token oluştur. Notebook'lardaki `HF_REPO`'ya `kullaniciadin/moco-stl10-runs` yaz.
+   **Write** yetkili bir token oluştur. Kullanıcı adın token'dan otomatik bulunur.
    Repo kod tarafından otomatik ve **private** olarak oluşturulur. Token'ı notebook sorduğunda yapıştır.
    Token'ı koda ya da GitHub'a yazma.
 3. **VS Code eklentileri:** *Jupyter* ve Google'ın *Colab* eklentisi.
