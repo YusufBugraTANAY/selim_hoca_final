@@ -1,0 +1,10 @@
+torch
+torchvision
+numpy
+matplotlib
+huggingface_hub
+# demo (sonraki adim)
+umap-learn
+plotly
+gradio
+scikit-learn
