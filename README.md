@@ -15,16 +15,20 @@ moco/                  çekirdek kod (notebook'lar bunu import eder)
   augment.py           MoCo v2 augmentasyonları — GPU'da, batch halinde
   model.py             SplitBatchNorm (Shuffle BN), ResNet-18, MoCo (kuyruk + momentum encoder)
   evaluate.py          özellik çıkarma + ağırlıklı kNN
+  linear.py            linear probe
+  supervised.py        supervised baseline / fine-tune
+  demo_assets.py       demo için özellik + UMAP dışa aktarma
   storage.py           checkpoint kaydetme (Colab diski / Drive / Hugging Face Hub)
   train.py             kaldığı yerden devam edebilen eğitim döngüsü + hız testi
 notebooks/
   00_setup.ipynb       GPU, veri, kaydetme ve hız testi
   01_data_aug.ipynb    augmentasyon figürü
   02_train_moco.ipynb  ana ön-eğitim
-  03_eval.ipynb        (sonraki adım) linear probe, supervised karşılaştırma
-  04_ablation.ipynb    (sonraki adım) kuyruk boyu K ve momentum m deneyleri
-  05_export_emb.ipynb  (sonraki adım) demo için embedding'ler
-demo/app.py            (sonraki adım) Gradio arayüzü — kendi bilgisayarında CPU ile çalışır
+  03_eval.ipynb        linear probe, kNN, supervised karşılaştırma
+  04_ablation.ipynb    kuyruk boyu K ve momentum m deneyleri
+  05_export_emb.ipynb  demo için embedding'ler + hizalanmış UMAP haritaları
+  06_demo.ipynb        demoyu Colab'da başlatır (herkese açık gradio.live linki)
+demo/app.py            Gradio arayüzü — embedding haritası + görsel arama (CPU yeterli)
 ```
 
 ## Kurulum (bir kerelik)
@@ -61,8 +65,8 @@ demo/app.py            (sonraki adım) Gradio arayüzü — kendi bilgisayarınd
 ## Yol haritası
 
 - [x] Çekirdek kod (kuyruk, momentum encoder, Shuffle BN, GPU augmentasyonu, devam ettirilebilir eğitim)
-- [ ] 00 — hız testi → epoch sayısına karar
-- [ ] 02 — ana eğitim
+- [x] 00 — hız testi → epoch sayısına karar
+- [x] 02 — ana eğitim (200 epoch, kNN ≈ %78)
 - [ ] 03 — linear probe, random init ve supervised karşılaştırma
 - [ ] 04 — ablasyonlar (K, m)
 - [ ] 05 + demo — UMAP embedding haritası (epoch kaydırıcılı), canlı görsel arama
