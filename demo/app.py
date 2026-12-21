@@ -110,21 +110,38 @@ class Demo:
         return self.map_figure(e), self.thumb_map(e)
 
     # ---------------------------------------------------------- tab 2: search
-    @torch.no_grad()
-    def encode(self, img, e):
+    @staticmethod
+    def _views(img):
+        """Yüklenen fotoğrafı STL-10'a benzet ve birkaç görünüm üret.
+
+        STL-10 görüntüleri 96x96, düşük çözünürlüklü ve biraz yumuşak. Fotoğrafı kare kırpıp
+        96 piksele indiriyoruz, bir kopyasını 64 piksele indirip geri büyüterek yumuşatıyoruz,
+        ayrıca ayna görüntüsünü ve biraz yakınlaştırılmış halini ekliyoruz. Bu görünümlerin
+        embedding ortalaması tek bir görüntüden daha kararlı bir sorgu verir.
+        """
         im = Image.fromarray(img).convert("RGB")
         s = min(im.size)
         l, t = (im.width - s) // 2, (im.height - s) // 2
-        im = im.crop((l, t, l + s, t + s)).resize((96, 96), Image.BICUBIC)
-        x = torch.from_numpy(np.array(im)).permute(2, 0, 1)[None].float() / 255
-        return F.normalize(self.backbones[e](normalize(x)), dim=1)[0]
+        sq = im.crop((l, t, l + s, t + s))
+        base = sq.resize((96, 96), Image.LANCZOS)
+        soft = base.resize((64, 64), Image.LANCZOS).resize((96, 96), Image.BICUBIC)
+        m = int(s * 0.1)
+        zoom = sq.crop((m, m, s - m, s - m)).resize((96, 96), Image.LANCZOS)
+        views = [base, soft, base.transpose(Image.FLIP_LEFT_RIGHT), zoom]
+        x = torch.stack([torch.from_numpy(np.array(v)).permute(2, 0, 1) for v in views])
+        return x.float() / 255
+
+    @torch.no_grad()
+    def encode(self, img, e):
+        f = F.normalize(self.backbones[e](normalize(self._views(img))), dim=1)
+        return F.normalize(f.mean(0), dim=0)
 
     def neighbours(self, q, e, k=12, exclude=None):
         sims = self.feats[e] @ q
         if exclude is not None:
             sims[exclude] = -2
         top = sims.topk(k)
-        out = [(self.images[i], f"{self.classes[self.labels[i]]} · {s:.2f}")
+        out = [(self.images[i], f"{self.classes[self.labels[i]]} · {s:.3f}")
                for s, i in zip(top.values.tolist(), top.indices.tolist())]
         return out, self.labels[top.indices.numpy()]
 
@@ -152,7 +169,8 @@ class Demo:
                     f"seçilen encoder **{(res[0][1] == y).sum()}/12**, "
                     f"rastgele encoder **{(res[1][1] == y).sum()}/12**")
         else:
-            info = "Yüklenen görüntü için en yakın komşular (benzerlik = cosine)."
+            info = ("Yüklenen görüntü için en yakın komşular (benzerlik = cosine). "
+                    "Fotoğraf STL-10'a benzetilir (96 px, hafif yumuşatma) ve 4 görünümün ortalamasıyla aranır.")
         return res[0][0], res[1][0], info
 
     # -------------------------------------------------------------------- UI
