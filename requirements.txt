@@ -1,10 +1,12 @@
 torch
 torchvision
 numpy
+pandas
+scipy
 matplotlib
 huggingface_hub
-# demo (sonraki adim)
+# demo
 umap-learn
 plotly
 gradio
-scikit-learn
+pillow
